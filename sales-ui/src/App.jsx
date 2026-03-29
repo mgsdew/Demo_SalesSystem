@@ -1,8 +1,5 @@
 import { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { ThemeProvider } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
-import theme from './theme';
 import Login from './components/Login';
 import Registration from './components/Registration';
 import DashboardLayout from './components/DashboardLayout';
@@ -47,50 +44,47 @@ function App() {
   const isAdmin = user?.role?.toLowerCase() === 'admin';
 
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <Router>
-        <SessionManager
-          token={token}
-          onSessionWarning={setSessionWarning}
-          onSessionExpiry={handleSessionExpiry}
-          onSessionExtended={handleExtendSession}
+    <Router>
+      <SessionManager
+        token={token}
+        onSessionWarning={setSessionWarning}
+        onSessionExpiry={handleSessionExpiry}
+        onSessionExtended={handleExtendSession}
+      />
+      <Routes>
+        <Route
+          path="/login"
+          element={!token ? <Login onLogin={handleLogin} /> : <Navigate to="/dashboard" />}
         />
-        <Routes>
+        <Route
+          path="/register"
+          element={!token ? <Registration /> : <Navigate to="/dashboard" />}
+        />
+        <Route
+          path="/dashboard"
+          element={
+            token ? (
+              <DashboardLayout user={user} onLogout={handleLogout} sessionWarning={sessionWarning} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        >
+          <Route index element={<Home user={user} />} />
+          <Route path="card-validator" element={<CardValidator />} />
           <Route
-            path="/login"
-            element={!token ? <Login onLogin={handleLogin} /> : <Navigate to="/dashboard" />}
+            path="users"
+            element={isAdmin ? <UserManagement /> : <Navigate to="/dashboard" />}
           />
           <Route
-            path="/register"
-            element={!token ? <Registration /> : <Navigate to="/dashboard" />}
+            path="health"
+            element={isAdmin ? <HealthMonitor /> : <Navigate to="/dashboard" />}
           />
-          <Route
-            path="/dashboard"
-            element={
-              token ? (
-                <DashboardLayout user={user} onLogout={handleLogout} sessionWarning={sessionWarning} />
-              ) : (
-                <Navigate to="/login" />
-              )
-            }
-          >
-            <Route index element={<Home user={user} />} />
-            <Route path="card-validator" element={<CardValidator />} />
-            <Route
-              path="users"
-              element={isAdmin ? <UserManagement /> : <Navigate to="/dashboard" />}
-            />
-            <Route
-              path="health"
-              element={isAdmin ? <HealthMonitor /> : <Navigate to="/dashboard" />}
-            />
-          </Route>
-          <Route path="/" element={<Navigate to={token ? '/dashboard' : '/login'} />} />
-          <Route path="*" element={<Navigate to={token ? '/dashboard' : '/login'} />} />
-        </Routes>
-      </Router>
-    </ThemeProvider>
+        </Route>
+        <Route path="/" element={<Navigate to={token ? '/dashboard' : '/login'} />} />
+        <Route path="*" element={<Navigate to={token ? '/dashboard' : '/login'} />} />
+      </Routes>
+    </Router>
   );
 }
 

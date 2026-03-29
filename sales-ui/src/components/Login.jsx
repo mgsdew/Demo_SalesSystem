@@ -1,20 +1,5 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import {
-  Container,
-  Box,
-  Card,
-  CardContent,
-  TextField,
-  Button,
-  Typography,
-  Alert,
-  CircularProgress,
-  Divider,
-  InputAdornment,
-  IconButton,
-} from '@mui/material';
-import { Visibility, VisibilityOff, Login as LoginIcon, PersonAdd } from '@mui/icons-material';
 import { userService } from '../services/api';
 
 function Login({ onLogin }) {
@@ -43,119 +28,87 @@ function Login({ onLogin }) {
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      }}
-    >
-      <Container maxWidth="sm">
-        <Card elevation={10} sx={{ borderRadius: 3 }}>
-          <CardContent sx={{ p: 4 }}>
-            <Box sx={{ textAlign: 'center', mb: 3 }}>
-              <Typography variant="h4" component="h1" fontWeight="bold" color="primary" gutterBottom>
-                Sales System
-              </Typography>
-              <Typography variant="body1" color="text.secondary">
-                Sign in to your account
-              </Typography>
-            </Box>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-purple-400 via-pink-500 to-red-500">
+      <div className="card w-full max-w-sm shadow-2xl bg-base-100">
+        <div className="card-body">
+          <div className="text-center mb-4">
+            <h1 className="text-3xl font-bold text-primary">Sales System</h1>
+            <p className="text-base-content">Sign in to your account</p>
+          </div>
 
-            {error && (
-              <Alert severity="error" sx={{ mb: 3 }}>
-                {error}
-              </Alert>
-            )}
+          {error && (
+            <div className="alert alert-error shadow-lg mb-4">
+              <div>
+                <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span>{error}</span>
+              </div>
+            </div>
+          )}
 
-            <form onSubmit={handleSubmit}>
-              <TextField
-                fullWidth
-                label="Username or Email"
-                variant="outlined"
+          <form onSubmit={handleSubmit}>
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text">Username or Email</span>
+              </label>
+              <input
+                type="text"
+                placeholder="Username or Email"
+                className="input input-bordered"
                 value={usernameOrEmail}
                 onChange={(e) => setUsernameOrEmail(e.target.value)}
                 required
                 disabled={loading}
-                margin="normal"
                 autoComplete="username"
                 autoFocus
               />
+            </div>
 
-              <TextField
-                fullWidth
-                label="Password"
-                type={showPassword ? 'text' : 'password'}
-                variant="outlined"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                disabled={loading}
-                margin="normal"
-                autoComplete="current-password"
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowPassword(!showPassword)}
-                        edge="end"
-                      >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
-              />
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text">Password</span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Password"
+                  className="input input-bordered w-full"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="absolute top-1/2 right-3 -translate-y-1/2"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                  ) : (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 1.274-4.057 5.064-7 9.542-7 1.426 0 2.79.366 4 .994M18 9.4C19.06 10.194 20 11.333 20 12c-1.274 4.057-5.064 7-9.542 7a10.02 10.02 0 01-2.092-.25" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M1 1l22 22" /></svg>
+                  )}
+                </button>
+              </div>
+            </div>
 
-              <Button
-                type="submit"
-                fullWidth
-                variant="contained"
-                size="large"
-                disabled={loading}
-                startIcon={loading ? <CircularProgress size={20} /> : <LoginIcon />}
-                sx={{ mt: 3, mb: 2, py: 1.5 }}
-              >
-                {loading ? 'Signing in...' : 'Sign In'}
-              </Button>
-            </form>
+            <div className="form-control mt-6">
+              <button type="submit" className="btn btn-primary" disabled={loading}>
+                {loading ? <span className="loading loading-spinner"></span> : 'Login'}
+              </button>
+            </div>
+          </form>
 
-            <Divider sx={{ my: 3 }}>OR</Divider>
+          <div className="divider">OR</div>
 
-            <Button
-              fullWidth
-              variant="outlined"
-              size="large"
-              startIcon={<PersonAdd />}
-              component={Link}
-              to="/register"
-              sx={{ py: 1.5 }}
-            >
-              Create New Account
-            </Button>
-
-            <Box sx={{ mt: 4, p: 2, bgcolor: 'grey.50', borderRadius: 2 }}>
-              <Typography variant="caption" display="block" color="text.secondary" gutterBottom>
-                <strong>Test Credentials:</strong>
-              </Typography>
-              <Typography variant="caption" display="block">
-                <strong>Admin:</strong> admin@test.com / Admin123!
-              </Typography>
-              <Typography variant="caption" display="block">
-                <strong>User:</strong> user@test.com / User123!
-              </Typography>
-            </Box>
-          </CardContent>
-        </Card>
-
-        <Typography variant="body2" align="center" sx={{ mt: 3, color: 'white' }}>
-          © 2026 Sales System. All rights reserved.
-        </Typography>
-      </Container>
-    </Box>
+          <Link to="/register" className="btn btn-outline btn-primary w-full">
+            Create a new account
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
 
 export default Login;
+

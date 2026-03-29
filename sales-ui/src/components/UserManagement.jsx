@@ -1,26 +1,4 @@
 import { useState, useEffect } from 'react';
-import {
-  Container,
-  Typography,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  Chip,
-  Alert,
-  CircularProgress,
-  Box,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-} from '@mui/material';
-import { Delete, Refresh } from '@mui/icons-material';
 import { userService } from '../services/api';
 
 function UserManagement() {
@@ -36,7 +14,7 @@ function UserManagement() {
     try {
       const response = await userService.getAllUsers();
       setUsers(response.data);
-    } catch (err) {
+    } catch (error) {
       setError('Failed to load users. Please try again.');
     } finally {
       setLoading(false);
@@ -57,7 +35,7 @@ function UserManagement() {
       setSuccess(`User "${deleteDialog.user.username}" deleted successfully`);
       setDeleteDialog({ open: false, user: null });
       fetchUsers();
-    } catch (err) {
+    } catch (error) {
       setError('Failed to delete user. Please try again.');
       setDeleteDialog({ open: false, user: null });
     }
@@ -68,110 +46,95 @@ function UserManagement() {
   };
 
   return (
-    <Container maxWidth="lg">
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+    <div>
+      <div className="flex justify-between items-center mb-6">
         <div>
-          <Typography variant="h4" gutterBottom fontWeight="bold">
-            User Management
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Manage system users and their roles
-          </Typography>
+          <h1 className="text-4xl font-bold">User Management</h1>
+          <p className="text-base-content">Manage system users and their roles</p>
         </div>
-        <IconButton onClick={fetchUsers} color="primary">
-          <Refresh />
-        </IconButton>
-      </Box>
+        <button className="btn btn-primary btn-circle" onClick={fetchUsers}>
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h5M20 20v-5h-5M4 4l16 16" /></svg>
+        </button>
+      </div>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError('')}>
-          {error}
-        </Alert>
+        <div className="alert alert-error shadow-lg mb-4">
+          <div>
+            <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>{error}</span>
+          </div>
+          <div className="flex-none">
+            <button className="btn btn-sm btn-ghost" onClick={() => setError('')}>Close</button>
+          </div>
+        </div>
       )}
 
       {success && (
-        <Alert severity="success" sx={{ mb: 3 }} onClose={() => setSuccess('')}>
-          {success}
-        </Alert>
+        <div className="alert alert-success shadow-lg mb-4">
+          <div>
+            <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>{success}</span>
+          </div>
+          <div className="flex-none">
+            <button className="btn btn-sm btn-ghost" onClick={() => setSuccess('')}>Close</button>
+          </div>
+        </div>
       )}
 
       {loading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-          <CircularProgress />
-        </Box>
+        <div className="flex justify-center py-4">
+          <span className="loading loading-lg"></span>
+        </div>
       ) : (
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow sx={{ bgcolor: 'grey.100' }}>
-                <TableCell><strong>Username</strong></TableCell>
-                <TableCell><strong>Full Name</strong></TableCell>
-                <TableCell><strong>Email</strong></TableCell>
-                <TableCell><strong>Role</strong></TableCell>
-                <TableCell><strong>Status</strong></TableCell>
-                <TableCell align="center"><strong>Actions</strong></TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
+        <div className="overflow-x-auto">
+          <table className="table w-full">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
               {users.map((user) => (
-                <TableRow key={user.id} hover>
-                  <TableCell>{user.username}</TableCell>
-                  <TableCell>{user.fullName}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>
-                    <Chip
-                      label={user.role}
-                      color={user.role === 'Admin' ? 'error' : 'success'}
-                      size="small"
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Chip
-                      label={user.isActive ? 'Active' : 'Inactive'}
-                      color={user.isActive ? 'success' : 'default'}
-                      size="small"
-                      variant="outlined"
-                    />
-                  </TableCell>
-                  <TableCell align="center">
-                    <IconButton
-                      size="small"
-                      color="error"
-                      onClick={() => handleDeleteClick(user)}
-                    >
-                      <Delete />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
+                <tr key={user.username}>
+                  <td>{user.username}</td>
+                  <td>{user.fullName}</td>
+                  <td>{user.email}</td>
+                  <td>
+                    <div className={`badge ${user.role.toLowerCase() === 'admin' ? 'badge-primary' : 'badge-secondary'}`}>
+                      {user.role}
+                    </div>
+                  </td>
+                  <td>
+                    <button className="btn btn-ghost btn-xs" onClick={() => handleDeleteClick(user)}>
+                      Delete
+                    </button>
+                  </td>
+                </tr>
               ))}
-              {users.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
-                    <Typography color="text.secondary">No users found</Typography>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+            </tbody>
+          </table>
+        </div>
       )}
 
-      <Dialog open={deleteDialog.open} onClose={handleDeleteCancel}>
-        <DialogTitle>Confirm Delete</DialogTitle>
-        <DialogContent>
-          <Typography>
-            Are you sure you want to delete user "{deleteDialog.user?.username}"? This action cannot be undone.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleDeleteCancel}>Cancel</Button>
-          <Button onClick={handleDeleteConfirm} color="error" variant="contained">
-            Delete
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Container>
+      {deleteDialog.open && (
+        <div className="modal modal-open">
+          <div className="modal-box">
+            <h3 className="font-bold text-lg">Delete User</h3>
+            <p className="py-4">Are you sure you want to delete user "{deleteDialog.user.username}"?</p>
+            <div className="modal-action">
+              <button className="btn" onClick={handleDeleteCancel}>Cancel</button>
+              <button className="btn btn-error" onClick={handleDeleteConfirm}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
 export default UserManagement;
+

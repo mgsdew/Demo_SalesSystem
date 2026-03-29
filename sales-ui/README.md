@@ -1,15 +1,16 @@
 # Sales UI - Professional Admin Dashboard
 
-A modern React 19 frontend application with Material-UI (MUI) for the SalesSystem microservices architecture.
+A modern React 19 frontend application with Tailwind CSS and DaisyUI for the SalesSystem microservices architecture.
 
 ## 🚀 Features
 
-### UI/UX **Material-UI (MUI)** 
+### UI/UX **Tailwind CSS & DaisyUI**
 
-- Professional, production-ready component library
-- Works seamlessly on desktop, tablet, and mobile
-- Professional sidebar navigation with app bar
-- Branded color scheme and typography
+- **Tailwind CSS**: A utility-first CSS framework for rapid UI development.
+- **DaisyUI**: A component library for Tailwind CSS to build beautiful and responsive interfaces.
+- Works seamlessly on desktop, tablet, and mobile.
+- Professional sidebar navigation with app bar.
+- Customizable themes.
 
 ### Core Features
 - **React 19** - Latest React with new features

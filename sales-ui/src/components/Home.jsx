@@ -1,18 +1,3 @@
-import {
-  Container,
-  Grid,
-  Card,
-  CardContent,
-  Typography,
-  Box,
-} from '@mui/material';
-import {
-  Dashboard as DashboardIcon,
-  CreditCard,
-  People,
-  TrendingUp,
-} from '@mui/icons-material';
-
 function Home({ user }) {
   const isAdmin = user?.role?.toLowerCase() === 'admin';
 
@@ -20,31 +5,31 @@ function Home({ user }) {
     {
       title: 'Card Validations',
       value: '1,234',
-      icon: <CreditCard sx={{ fontSize: 40 }} />,
-      color: 'primary.main',
-      bgColor: 'primary.light',
+      icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>,
+      color: 'text-primary',
+      bgColor: 'bg-primary-content',
     },
     {
       title: 'Total Users',
       value: '56',
-      icon: <People sx={{ fontSize: 40 }} />,
-      color: 'success.main',
-      bgColor: 'success.light',
+      icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.653-.28-1.25-.743-1.679M12 12a3 3 0 100-6 3 3 0 000 6zm-4 6h.01M16 12a3 3 0 100-6 3 3 0 000 6z" /></svg>,
+      color: 'text-success',
+      bgColor: 'bg-success-content',
       adminOnly: true,
     },
     {
       title: 'Success Rate',
       value: '98.5%',
-      icon: <TrendingUp sx={{ fontSize: 40 }} />,
-      color: 'info.main',
-      bgColor: 'info.light',
+      icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>,
+      color: 'text-info',
+      bgColor: 'bg-info-content',
     },
     {
       title: 'Active Sessions',
       value: '12',
-      icon: <DashboardIcon sx={{ fontSize: 40 }} />,
-      color: 'warning.main',
-      bgColor: 'warning.light',
+      icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>,
+      color: 'text-warning',
+      bgColor: 'bg-warning-content',
       adminOnly: true,
     },
   ];
@@ -52,112 +37,47 @@ function Home({ user }) {
   const filteredStats = stats.filter((stat) => !stat.adminOnly || isAdmin);
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h4" gutterBottom fontWeight="bold">
-        Welcome, {user?.fullName || user?.username}!
-      </Typography>
-      <Typography variant="body1" color="text.secondary" paragraph>
+    <div>
+      <h1 className="text-4xl font-bold mb-2">Welcome, {user?.fullName || user?.username}!</h1>
+      <p className="text-base-content mb-8">
         {isAdmin
           ? 'You have administrative access to manage users and monitor system health.'
           : 'Manage your card validations and view your activity.'}
-      </Typography>
+      </p>
 
-      <Grid container spacing={3} sx={{ mt: 2 }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {filteredStats.map((stat, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
-            <Card elevation={2}>
-              <CardContent>
-                <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                  <Box
-                    sx={{
-                      p: 1.5,
-                      borderRadius: 2,
-                      bgcolor: stat.bgColor,
-                      color: stat.color,
-                      mr: 2,
-                    }}
-                  >
-                    {stat.icon}
-                  </Box>
-                  <Box>
-                    <Typography variant="h4" fontWeight="bold">
-                      {stat.value}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {stat.title}
-                    </Typography>
-                  </Box>
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
+          <div className="card shadow-lg bg-base-100" key={index}>
+            <div className="card-body flex-row items-center">
+              <div className={`p-3 rounded-full ${stat.bgColor} ${stat.color}`}>
+                {stat.icon}
+              </div>
+              <div className="ml-4">
+                <h2 className="card-title text-3xl font-bold">{stat.value}</h2>
+                <p className="text-base-content">{stat.title}</p>
+              </div>
+            </div>
+          </div>
         ))}
-      </Grid>
+      </div>
 
-      <Grid container spacing={3} sx={{ mt: 3 }}>
-        <Grid item xs={12} md={8}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Quick Start Guide
-              </Typography>
-              <Typography variant="body2" color="text.secondary" paragraph>
-                Get started with the Sales System:
-              </Typography>
-              <Box component="ul" sx={{ pl: 2 }}>
-                <li>
-                  <Typography variant="body2">
-                    Use the <strong>Card Validator</strong> to validate credit card numbers
-                  </Typography>
-                </li>
-                {isAdmin && (
-                  <>
-                    <li>
-                      <Typography variant="body2">
-                        Manage users in the <strong>User Management</strong> section
-                      </Typography>
-                    </li>
-                    <li>
-                      <Typography variant="body2">
-                        Monitor system health in the <strong>Health Monitor</strong>
-                      </Typography>
-                    </li>
-                  </>
-                )}
-                <li>
-                  <Typography variant="body2">
-                    Your session will automatically expire after 60 minutes of inactivity
-                  </Typography>
-                </li>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-
-        <Grid item xs={12} md={4}>
-          <Card sx={{ bgcolor: 'primary.main', color: 'white' }}>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Account Information
-              </Typography>
-              <Typography variant="body2" paragraph>
-                <strong>Username:</strong> {user?.username}
-              </Typography>
-              <Typography variant="body2" paragraph>
-                <strong>Email:</strong> {user?.email}
-              </Typography>
-              <Typography variant="body2" paragraph>
-                <strong>Role:</strong> {user?.role}
-              </Typography>
-              <Typography variant="body2">
-                <strong>Status:</strong> Active
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-    </Container>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-8">
+        <div className="card shadow-lg bg-base-100 lg:col-span-2">
+          <div className="card-body">
+            <h2 className="card-title">Recent Activity</h2>
+            <p>Activity chart will be here.</p>
+          </div>
+        </div>
+        <div className="card shadow-lg bg-base-100">
+          <div className="card-body">
+            <h2 className="card-title">Notifications</h2>
+            <p>Notifications will be here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
 export default Home;
+

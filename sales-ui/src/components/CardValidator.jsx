@@ -1,19 +1,4 @@
 import { useState } from 'react';
-import {
-  Container,
-  Grid,
-  Card,
-  CardContent,
-  Typography,
-  TextField,
-  Button,
-  Box,
-  Alert,
-  CircularProgress,
-  Chip,
-  Paper,
-} from '@mui/material';
-import { CreditCard, CheckCircle, Cancel } from '@mui/icons-material';
 import { paymentService } from '../services/api';
 
 function CardValidator() {
@@ -47,131 +32,83 @@ function CardValidator() {
   ];
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h4" gutterBottom fontWeight="bold">
-        Credit Card Validator
-      </Typography>
-      <Typography variant="body1" color="text.secondary" paragraph>
+    <div>
+      <h1 className="text-4xl font-bold mb-2">Credit Card Validator</h1>
+      <p className="text-base-content mb-8">
         Validate credit card numbers using the Luhn algorithm
-      </Typography>
+      </p>
 
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                <CreditCard sx={{ verticalAlign: 'middle', mr: 1 }} />
-                Validate Card Number
-              </Typography>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="card bg-base-100 shadow-xl">
+          <div className="card-body">
+            <h2 className="card-title">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+              Validate Card Number
+            </h2>
 
-              {error && (
-                <Alert severity="error" sx={{ mb: 2 }}>
-                  {error}
-                </Alert>
-              )}
+            {error && (
+              <div className="alert alert-error shadow-lg my-4">
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  <span>{error}</span>
+                </div>
+              </div>
+            )}
 
-              <form onSubmit={handleValidateCard}>
-                <TextField
-                  fullWidth
-                  label="Card Number"
+            <form onSubmit={handleValidateCard}>
+              <div className="form-control">
+                <label className="label">
+                  <span className="label-text">Card Number</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="Enter card number"
+                  className="input input-bordered"
                   value={cardNumber}
                   onChange={(e) => setCardNumber(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Enter card number"
                   required
                   disabled={loading}
-                  inputProps={{ maxLength: 16 }}
-                  margin="normal"
+                  maxLength={16}
                 />
-                <Button
-                  type="submit"
-                  fullWidth
-                  variant="contained"
-                  size="large"
-                  disabled={loading}
-                  sx={{ mt: 2 }}
-                >
-                  {loading ? <CircularProgress size={24} /> : 'Validate Card'}
-                </Button>
-              </form>
+              </div>
+              <div className="form-control mt-6">
+                <button type="submit" className="btn btn-primary" disabled={loading}>
+                  {loading ? <span className="loading loading-spinner"></span> : 'Validate Card'}
+                </button>
+              </div>
+            </form>
 
-              {validationResult && (
-                <Paper
-                  elevation={0}
-                  sx={{
-                    mt: 3,
-                    p: 2,
-                    bgcolor: validationResult.isValid ? 'success.light' : 'error.light',
-                    color: validationResult.isValid ? 'success.dark' : 'error.dark',
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                    {validationResult.isValid ? (
-                      <CheckCircle sx={{ mr: 1 }} />
-                    ) : (
-                      <Cancel sx={{ mr: 1 }} />
-                    )}
-                    <Typography variant="h6">
-                      {validationResult.isValid ? 'Valid Card' : 'Invalid Card'}
-                    </Typography>
-                  </Box>
-                  <Typography variant="body2" gutterBottom>
-                    <strong>Card Number:</strong> {validationResult.maskedCardNumber}
-                  </Typography>
-                  <Typography variant="body2" gutterBottom>
-                    <strong>Card Type:</strong> {validationResult.cardType}
-                  </Typography>
-                  {validationResult.message && (
-                    <Typography variant="body2" gutterBottom>
-                      <strong>Message:</strong> {validationResult.message}
-                    </Typography>
-                  )}
-                </Paper>
-              )}
-            </CardContent>
-          </Card>
-        </Grid>
+            {validationResult && (
+              <div className={`mt-4 p-4 rounded-lg ${validationResult.isValid ? 'bg-success text-success-content' : 'bg-error text-error-content'}`}>
+                <h3 className="font-bold text-lg">{validationResult.isValid ? 'Card is Valid' : 'Card is Invalid'}</h3>
+                <p>Card Type: {validationResult.cardType}</p>
+              </div>
+            )}
+          </div>
+        </div>
 
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Test Card Numbers
-              </Typography>
-              <Typography variant="body2" color="text.secondary" paragraph>
-                Use these test card numbers to validate the system
-              </Typography>
+        <div className="card bg-base-100 shadow-xl">
+          <div className="card-body">
+            <h2 className="card-title">Test Card Numbers</h2>
+            <div className="space-y-2">
               {testCards.map((card) => (
-                <Paper
-                  key={card.number}
-                  elevation={0}
-                  sx={{
-                    p: 2,
-                    mb: 2,
-                    bgcolor: 'grey.50',
-                    cursor: 'pointer',
-                    '&:hover': { bgcolor: 'grey.100' },
-                  }}
-                  onClick={() => setCardNumber(card.number)}
-                >
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Box>
-                      <Typography variant="subtitle2" fontWeight="bold">
-                        {card.type}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {card.number}
-                      </Typography>
-                    </Box>
-                    <Chip label="Copy" size="small" />
-                  </Box>
-                </Paper>
+                <div key={card.type} className="flex items-center justify-between p-2 bg-base-200 rounded-lg">
+                  <span className="font-semibold">{card.type}</span>
+                  <div className="flex items-center">
+                    <span className="mr-2">{card.number}</span>
+                    <button className="btn btn-xs btn-ghost" onClick={() => setCardNumber(card.number)}>
+                      Copy
+                    </button>
+                  </div>
+                </div>
               ))}
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-    </Container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
 export default CardValidator;
+
