@@ -1,5 +1,5 @@
 function Home({ user }) {
-  const isAdmin = user?.role?.toLowerCase() === 'admin';
+  const isAdmin = user?.role == 1; // Assuming role '1' is admin, 0 is regular user
 
   const stats = [
     {

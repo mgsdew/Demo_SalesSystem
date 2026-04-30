@@ -52,8 +52,9 @@ function SessionManager({ token, onSessionWarning, onSessionExpiry, onSessionExt
       }
     } catch (error) {
       console.error('Session validation failed:', error);
-      // If validation fails, assume session is invalid
-      onSessionExpiry();
+      if (error.response?.status === 401) {
+        onSessionExpiry();
+      }
     }
   };
 

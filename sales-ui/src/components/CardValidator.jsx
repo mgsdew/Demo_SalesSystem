@@ -9,12 +9,15 @@ function CardValidator() {
 
   const handleValidateCard = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
     setLoading(true);
     setError('');
     setValidationResult(null);
 
     try {
       const response = await paymentService.validateCard(cardNumber);
+      console.log('Card validation response:', response.data);
       setValidationResult(response.data);
       setCardNumber('');
     } catch (err) {
@@ -57,9 +60,6 @@ function CardValidator() {
 
             <form onSubmit={handleValidateCard}>
               <div className="form-control">
-                <label className="label">
-                  <span className="label-text">Card Number</span>
-                </label>
                 <input
                   type="text"
                   placeholder="Enter card number"
@@ -89,14 +89,14 @@ function CardValidator() {
 
         <div className="card bg-base-100 shadow-xl">
           <div className="card-body">
-            <h2 className="card-title">Test Card Numbers</h2>
+            <h2 className="card-title">Sample Card Numbers</h2>
             <div className="space-y-2">
               {testCards.map((card) => (
                 <div key={card.type} className="flex items-center justify-between p-2 bg-base-200 rounded-lg">
                   <span className="font-semibold">{card.type}</span>
                   <div className="flex items-center">
                     <span className="mr-2">{card.number}</span>
-                    <button className="btn btn-xs btn-ghost" onClick={() => setCardNumber(card.number)}>
+                    <button type="button" className="btn btn-xs btn-ghost" onClick={() => setCardNumber(card.number)}>
                       Copy
                     </button>
                   </div>

@@ -41,7 +41,7 @@ function App() {
     setSessionWarning(null);
   };
 
-  const isAdmin = user?.role?.toLowerCase() === 'admin';
+  const isAdmin = Number(user?.role) === 1;
 
   return (
     <Router>

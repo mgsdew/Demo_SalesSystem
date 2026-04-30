@@ -1,27 +1,24 @@
 import { useState } from 'react';
-import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
+import { Outlet, useLocation, Link } from 'react-router-dom';
 
 const DashboardLayout = ({ user, onLogout, sessionWarning }) => {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
-  const navigate = useNavigate();
   const location = useLocation();
 
   const handleLogout = () => {
     onLogout();
   };
 
-  const isAdmin = user?.role?.toLowerCase() === 'admin';
+  const userRole = Number(user?.role) === 1 ? 'Admin' : 'User';
 
   const menuItems = [
-    { text: 'Dashboard', path: '/dashboard', roles: ['User', 'Admin'] },
+    { text: 'Dashboard', path: '/dashboard', roles: ['User', 'Admin'] }, 
     { text: 'Card Validator', path: '/dashboard/card-validator', roles: ['User', 'Admin'] },
     { text: 'User Management', path: '/dashboard/users', roles: ['Admin'] },
     { text: 'Health Monitor', path: '/dashboard/health', roles: ['Admin'] },
   ];
 
-  const filteredMenuItems = menuItems.filter(
-    (item) => item.roles.includes(user?.role) || item.roles.includes('User')
-  );
+  const filteredMenuItems = menuItems.filter((item) => item.roles.includes(userRole));
 
   return (
     <div className="drawer drawer-mobile">
@@ -34,26 +31,43 @@ const DashboardLayout = ({ user, onLogout, sessionWarning }) => {
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" className="inline-block w-6 h-6 stroke-current"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </label>
           </div>
-          <div className="flex-1">
-            <a className="btn btn-ghost normal-case text-xl">Sales System</a>
-          </div>
-          <div className="flex-none">
-            <div className="dropdown dropdown-end">
-              <label tabIndex={0} className="btn btn-ghost btn-circle avatar">
-                <div className="w-10 rounded-full">
-                  <img src={`https://i.pravatar.cc/150?u=${user?.username}`} />
-                </div>
-              </label>
-              <ul tabIndex={0} className="menu menu-compact dropdown-content mt-3 p-2 shadow bg-base-100 rounded-box w-52">
-                <li className="p-2">
-                  <p className="font-bold">{user?.fullName}</p>
-                  <p className="text-sm text-gray-500">{user?.email}</p>
-                </li>
-                <li className="divider"></li>
-                <li><a onClick={handleLogout}>Logout</a></li>
+
+           <div className="navbar-start">
+              <button className="btn btn-ghost text-xl"><Link to="/dashboard">Sales System</Link></button>
+            </div>
+
+            <div className="navbar-center hidden lg:flex">
+              <ul className="menu menu-horizontal px-1">
+                 {filteredMenuItems.map((item) => (
+                    <li key={item.text}>
+                      <Link
+                        to={item.path}
+                        className={location.pathname === item.path ? 'active' : ''}
+                        onClick={() => setSidebarOpen(false)}
+                      >
+                        {item.text}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </div>
-          </div>
+            <div className="navbar-end">
+              <div className="dropdown dropdown-end">
+                <label tabIndex={0} className="btn btn-ghost btn-circle avatar">
+                  <div className="w-10 rounded-full">
+                    <img src={`https://i.pravatar.cc/150?u=${user?.username}`} />
+                  </div>
+                </label>
+                <ul tabIndex={0} className="menu menu-compact dropdown-content mt-3 p-2 shadow bg-base-100 rounded-box w-52">
+                  <li className="p-2">
+                    <p className="font-bold">{user?.fullName}</p>
+                    <p className="text-sm text-gray-500">{user?.email}</p>
+                  </li>
+                  <li className="divider"></li>
+                  <li><a onClick={handleLogout}>Logout</a></li>
+                </ul>
+              </div>
+            </div>
         </div>
 
         {/* Page content here */}

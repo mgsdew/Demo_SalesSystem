@@ -11,7 +11,7 @@ if (!USER_API_URL || !PAYMENT_API_URL) {
 }
 
 // Create axios instance with default config
-const createApiInstance = (baseURL) => {
+const createApiInstance = (baseURL, { onUnauthorized } = {}) => {
   const instance = axios.create({
     baseURL,
     headers: {
@@ -35,11 +35,8 @@ const createApiInstance = (baseURL) => {
   instance.interceptors.response.use(
     (response) => response,
     (error) => {
-      if (error.response?.status === 401) {
-        // Token expired or invalid
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        window.location.href = '/login';
+      if (error.response?.status === 401 && onUnauthorized) {
+        onUnauthorized(error);
       }
       return Promise.reject(error);
     }
@@ -48,7 +45,13 @@ const createApiInstance = (baseURL) => {
   return instance;
 };
 
-const userApi = createApiInstance(USER_API_URL);
+const userApi = createApiInstance(USER_API_URL, {
+  onUnauthorized: () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+  },
+});
 const paymentApi = createApiInstance(PAYMENT_API_URL);
 
 // User API Services
@@ -62,19 +65,19 @@ export const userService = {
   extendToken: () => userApi.post('/api/User/extend-token'),
 
   // User CRUD
-  getAllUsers: () => userApi.get('/api/User'),
+  getAllUsers: (config = {}) => userApi.get('/api/User', config),
 
-  getUserById: (id) => userApi.get(`/api/User/by-id/${id}`),
+  getUserById: (id, config = {}) => userApi.get(`/api/User/by-id/${id}`, config),
 
-  getUserByUsername: (username) => userApi.get(`/api/User/${username}`),
+  getUserByUsername: (username, config = {}) => userApi.get(`/api/User/${username}`, config),
 
-  createUser: (userData) => userApi.post('/api/User', userData),
+  createUser: (userData, config = {}) => userApi.post('/api/User', userData, config),
 
-  updateUser: (username, userData) => userApi.put(`/api/User/${username}`, userData),
+  updateUser: (username, userData, config = {}) => userApi.put(`/api/User/${username}`, userData, config),
 
-  partialUpdateUser: (username, updates) => userApi.patch(`/api/User/${username}`, updates),
+  partialUpdateUser: (username, updates, config = {}) => userApi.patch(`/api/User/${username}`, updates, config),
 
-  deleteUser: (username) => userApi.delete(`/api/User/${username}`),
+  deleteUser: (username, config = {}) => userApi.delete(`/api/User/${username}`, config),
 };
 
 // Payment API Services
@@ -92,27 +95,23 @@ export const healthService = {
   getPaymentApiHealth: () => paymentApi.get('/health'),
 
   getAllHealth: async () => {
-    try {
-      const [userHealth, paymentHealth] = await Promise.allSettled([
-        healthService.getUserApiHealth(),
-        healthService.getPaymentApiHealth(),
-      ]);
+    const [userHealth, paymentHealth] = await Promise.allSettled([
+      healthService.getUserApiHealth(),
+      healthService.getPaymentApiHealth(),
+    ]);
 
-      return {
-        userApi: {
-          status: userHealth.status === 'fulfilled' ? 'success' : 'error',
-          data: userHealth.status === 'fulfilled' ? userHealth.value.data : null,
-          error: userHealth.status === 'rejected' ? userHealth.reason.message : null,
-        },
-        paymentApi: {
-          status: paymentHealth.status === 'fulfilled' ? 'success' : 'error',
-          data: paymentHealth.status === 'fulfilled' ? paymentHealth.value.data : null,
-          error: paymentHealth.status === 'rejected' ? paymentHealth.reason.message : null,
-        },
-      };
-    } catch (error) {
-      throw error;
-    }
+    return {
+      userApi: {
+        status: userHealth.status === 'fulfilled' ? 'success' : 'error',
+        data: userHealth.status === 'fulfilled' ? userHealth.value.data : null,
+        error: userHealth.status === 'rejected' ? userHealth.reason.message : null,
+      },
+      paymentApi: {
+        status: paymentHealth.status === 'fulfilled' ? 'success' : 'error',
+        data: paymentHealth.status === 'fulfilled' ? paymentHealth.value.data : null,
+        error: paymentHealth.status === 'rejected' ? paymentHealth.reason.message : null,
+      },
+    };
   },
 };
 

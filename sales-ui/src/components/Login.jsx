@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { userService } from '../services/api';
 
 function Login({ onLogin }) {
@@ -10,25 +10,48 @@ function Login({ onLogin }) {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
+  const normalizeUsernameOrEmail = (value) => {
+    const normalized = value.trim();
+    return normalized.includes('@') ? normalized.toLowerCase() : normalized;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const normalizedUsernameOrEmail = normalizeUsernameOrEmail(usernameOrEmail);
+
+    if (!normalizedUsernameOrEmail || !password) {
+      setError('Username/email and password are required.');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
     try {
-      const response = await userService.authenticate(usernameOrEmail, password);
+      const response = await userService.authenticate(normalizedUsernameOrEmail, password);
+      console.log('Login response:', response.data);
       const { token, user } = response.data;
       onLogin(token, user);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.error || 'Authentication failed. Please check your credentials.');
+      const apiError = err.response?.data?.error;
+      const validationErrors = err.response?.data?.errors;
+
+      if (apiError) {
+        setError(apiError);
+      } else if (validationErrors) {
+        const messages = Object.values(validationErrors).flat();
+        setError(messages.join(' '));
+      } else {
+        setError('Authentication failed. Please check your credentials.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-purple-400 via-pink-500 to-red-500">
+    <div className="min-h-screen flex items-center justify-center bg-base-200">
       <div className="card w-full max-w-sm shadow-2xl bg-base-100">
         <div className="card-body">
           <div className="text-center mb-4">
@@ -47,15 +70,13 @@ function Login({ onLogin }) {
 
           <form onSubmit={handleSubmit}>
             <div className="form-control">
-              <label className="label">
-                <span className="label-text">Username or Email</span>
-              </label>
               <input
                 type="text"
                 placeholder="Username or Email"
                 className="input input-bordered"
                 value={usernameOrEmail}
                 onChange={(e) => setUsernameOrEmail(e.target.value)}
+                onBlur={(e) => setUsernameOrEmail(normalizeUsernameOrEmail(e.target.value))}
                 required
                 disabled={loading}
                 autoComplete="username"
@@ -63,10 +84,7 @@ function Login({ onLogin }) {
               />
             </div>
 
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text">Password</span>
-              </label>
+            <div className="form-control pt-4 relative">
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -99,11 +117,9 @@ function Login({ onLogin }) {
             </div>
           </form>
 
-          <div className="divider">OR</div>
-
-          <Link to="/register" className="btn btn-outline btn-primary w-full">
+          {/* <Link to="/register" className="btn btn-outline btn-primary w-full">
             Create a new account
-          </Link>
+          </Link> */}
         </div>
       </div>
     </div>
