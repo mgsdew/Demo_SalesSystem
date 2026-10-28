@@ -565,7 +565,7 @@ Each microservice has its own test project:
 ## 📞 Contact & Links
 
 - **Developer:** [Dew M. G. Shahriar]
-- **LinkedIn:** [(https://www.linkedin.com/in/shahriar-m-g-24389568/)]
+- **LinkedIn:** [([https://www.linkedin.com/in/shahriar-m-g-24389568/](https://www.linkedin.com/in/shahriar-md-golam-8abb89443/))]
 - **GitHub:** [github.com/mgsdew]
 - **Email:** [shahriarmdgolam@gmail.com]
 
@@ -595,7 +595,6 @@ This repository contains the architecture overview and core documentation. To ge
 
  ⭐ **Star this repository** on GitHub
  👤 **Follow me** on GitHub: [@mgsdew](https://github.com/mgsdew)
- ☕ **Buy me a coffee**: [buymeacoffee.com/mgsdew](https://buymeacoffee.com/mgsdew)
 
 After your support, I'll send you access to the complete project google drive files, Cheers!!
 
